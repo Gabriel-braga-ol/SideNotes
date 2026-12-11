@@ -29,15 +29,6 @@ namespace DearNotes.Services
         private static readonly TimeSpan maxRetryDelay =
             TimeSpan.FromSeconds(30);
 
-        private static readonly string[] noteColors =
-        {
-            "#B8E6D0",
-            "#F7D794",
-            "#D8C4F1",
-            "#F3B3B3",
-            "#A8D8EA"
-        };
-
         private readonly NotesAutoSaver autoSaver;
 
         private readonly Action<Action> postToUi;
@@ -99,7 +90,7 @@ namespace DearNotes.Services
             {
                 Title = $"Nova nota {Notes.Count + 1}",
                 Content = string.Empty,
-                Color = noteColors[Notes.Count % noteColors.Length]
+                Color = NotePalette.ColorAt(Notes.Count)
             };
 
             Notes.Add(note);

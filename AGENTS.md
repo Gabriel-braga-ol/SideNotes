@@ -58,7 +58,7 @@ DearNotes/
     DeskDragController.cs   # Arraste do baralho, captura do mouse e monitores
     DeskFanAnimator.cs      # Leque em telhas, deslize da carta escolhida e recolhimento
     DeskKeyboardNavigator.cs # Foco, atalhos e navegação por teclado do Desk
-    NoteEditorWindow.xaml(.cs) # Editor do Desk com entrada animada
+    NoteEditorWindow.xaml(.cs) # Editor do Desk com entrada animada e seletor de cor
     Converters/
       RelativeTimeConverter.cs # Data de atualização como texto relativo
       ShortDateConverter.cs  # Data local no formato curto do rodapé
@@ -77,6 +77,7 @@ DearNotes/
 DearNotes.Core/
   Models/
     Note.cs                 # Dados da nota, limite do Desk e notificações
+    NotePalette.cs          # Paleta de cores das notas (atribuição e seletor)
     NoteDocument.cs         # Representação persistida de uma nota
     NotesDocument.cs        # Documento versionado de notes.json
     DeskPosition.cs         # Monitor, lado e posição vertical do Desk
@@ -102,6 +103,7 @@ DearNotes.Tests/
   DeskPositionStoreTests.cs # Testes de desk_position.json
   NotesAutoSaverTests.cs    # Testes da fila de autosave
   NoteTests.cs              # Identidade, metadados e cópia para o autosave
+  NotePaletteTests.cs       # Paleta de cores das notas
   MainViewModelTests.cs     # Busca, filtros, fixação, exclusão, fechamento e avisos
   DeskViewModelTests.cs     # Notas fixadas, criação, abertura e estado do leque
   FakeNotesRepository.cs    # Repositório falso para os testes de ViewModel
@@ -139,6 +141,7 @@ Limites conhecidos: no máximo **5 notas fixadas** no Desk, **5 cópias inválid
 - **Criação pelo Desk:** o botão **+** do Desk usa `CreateNoteCommand` do `DeskViewModel`, que cria a nota já fixada, respeita `Note.MaxDeskPinnedNotes`, avisa pelo `IDialogService` quando o limite é atingido e abre o editor. A View apenas faz o binding do comando.
 - **Win32 isolado:** chamadas nativas ficam em `DeskScreenService`, atrás de `IScreenService`, e em `WindowFrameService`, que ajusta a moldura personalizada da janela principal. Code-behind não deve importar `user32.dll` diretamente. Verifique o retorno das APIs, valide identificadores de janela e use `TryMoveWindow`/`TrySetWindowBounds` para posicionamento; falhas esperadas são registradas em log de depuração e não devem derrubar o aplicativo. Callbacks nativos não podem lançar exceções.
 - **Moldura da janela principal:** a barra nativa é substituída por `WindowChrome` no XAML; o arraste, a maximização e o menu do sistema continuam funcionando. `WindowFrameService` aplica os cantos arredondados do DWM quando disponíveis e limita a janela maximizada à área útil do monitor em `WM_GETMINMAXINFO`, para não cobrir a barra de tarefas. Em versões anteriores do Windows, a falha do DWM degrada para cantos retos sem encerrar o aplicativo. Os botões minimizar, maximizar e fechar são comportamento visual da View; as demais ações continuam em `ICommand`.
+- **Cor da nota:** as cores disponíveis vêm de `NotePalette`, no Core, usada pelo `NotesRepository` na criação e exposta pelo `DeskViewModel` (`NoteColors`). O seletor do editor do Desk liga a seleção diretamente a `Note.Color`; não duplique a paleta em Views ou ViewModels.
 - **Formatação na View:** conversores de apresentação (tempo relativo, data curta, prévia de uma linha, rótulo da aba do Desk e estado dos chips) ficam em `Views/Converters`, sem regra de negócio e sem acessar arquivos. Textos gerados para a interface seguem o português.
 - **DPI por monitor:** use `DeskScreen.Dpi`, consultado via `GetDpiForMonitor`, nos cálculos de posicionamento. Não dependa da DPI atual da janela antes de ela estar no monitor de destino; atualize a geometria em `OnDpiChanged` e em mudanças de monitor.
 - **Testes:** comportamento novo em `DeskGeometry`, nos stores ou em regras do Core exige teste em `DearNotes.Tests`. Testes de IO usam `TemporaryDirectory` e nunca tocam em `%LocalAppData%`. Casos de monitores estreitos, margens maiores que a área útil e limites de DPI devem ser cobertos pela geometria pura.

@@ -911,7 +911,7 @@
                                              AcceptsReturn="True"
                                              TextWrapping="Wrap"
                                              VerticalContentAlignment="Top"
-                                             VerticalScrollBarVisibility="Auto"
+                                             VerticalScrollBarVisibility="Hidden"
                                              Foreground="{StaticResource EditorTextBrush}"
                                              Background="Transparent"
                                              BorderThickness="0"
