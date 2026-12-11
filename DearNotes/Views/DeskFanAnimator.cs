@@ -34,6 +34,8 @@ namespace DearNotes.Views
 
         private const int HandleFadeMilliseconds = 140;
 
+        private const int HandleHideMilliseconds = 80;
+
         private const int AddButtonFadeMilliseconds = 200;
 
         private const int ProximityDelayMilliseconds = 90;
@@ -301,18 +303,10 @@ namespace DearNotes.Views
                 return;
             }
 
-            AnimateOpacity(deskHandle, 0, HandleFadeMilliseconds, 0, () =>
-            {
-                if (version == animationVersion)
-                {
-                    deskHandle.Visibility = Visibility.Collapsed;
-                }
-            });
+            int hideDelay = HideHandleBeforeWidening(version);
 
-            deskHandle.IsHitTestVisible = false;
-
-            setDeskWidth(DeskGeometry.ExpandedWidth);
-
+            // As cartas ficam visíveis já transparentes, para que o teclado
+            // possa focá-las, e só começam a entrar depois que a janela alarga.
             fanCards.Visibility = Visibility.Visible;
             fanCards.IsHitTestVisible = true;
             // Os contêineres só existem depois que o leque fica visível.
@@ -347,14 +341,43 @@ namespace DearNotes.Views
                     toX: 0,
                     toOpacity: 1,
                     milliseconds: CardExpandMilliseconds,
-                    delayMilliseconds: i * ExpandStaggerMilliseconds,
+                    delayMilliseconds: hideDelay + i * ExpandStaggerMilliseconds,
                     movementEasing: tileEasing,
                     completed: completed);
             }
 
             if (cards.Count == 0) isFanSettling = false;
 
-            ShowAddButton(cards.Count * ExpandStaggerMilliseconds);
+            ShowAddButton(hideDelay + cards.Count * ExpandStaggerMilliseconds);
+        }
+
+        /// <summary>
+        /// Esconde o baralho e só então alarga a janela. A janela em camadas
+        /// mostra o último quadro desenhado até o WPF renderizar de novo; como
+        /// alargar move a borda esquerda, as pílulas ainda visíveis apareceriam
+        /// deslocadas por um instante. Devolve o tempo até a janela alargar.
+        /// </summary>
+        private int HideHandleBeforeWidening(int version)
+        {
+            deskHandle.IsHitTestVisible = false;
+
+            if (!IsHandleVisible())
+            {
+                deskHandle.Visibility = Visibility.Collapsed;
+                setDeskWidth(DeskGeometry.ExpandedWidth);
+
+                return 0;
+            }
+
+            AnimateOpacity(deskHandle, 0, HandleHideMilliseconds, 0, () =>
+            {
+                if (version != animationVersion) return;
+
+                deskHandle.Visibility = Visibility.Collapsed;
+                setDeskWidth(DeskGeometry.ExpandedWidth);
+            });
+
+            return HandleHideMilliseconds;
         }
 
         private void FinishExpand(int version)
@@ -436,10 +459,12 @@ namespace DearNotes.Views
 
         private void Collapse(int version)
         {
+            // O baralho volta transparente, para já poder receber o foco, e só
+            // aparece depois que a janela encolhe; veja FinishCollapse.
+            deskHandle.BeginAnimation(UIElement.OpacityProperty, null);
+            deskHandle.Opacity = 0;
             deskHandle.Visibility = Visibility.Visible;
             deskHandle.IsHitTestVisible = false;
-
-            AnimateOpacity(deskHandle, 1, HandleFadeMilliseconds, 0);
 
             fanCards.IsHitTestVisible = false;
 
@@ -495,13 +520,27 @@ namespace DearNotes.Views
             fanCards.BeginAnimation(UIElement.OpacityProperty, null);
             fanCards.Visibility = Visibility.Collapsed;
 
-            deskHandle.Opacity = 1;
+            SyncAddButton();
+
+            // Encolhe com o baralho ainda transparente, para que o último
+            // quadro largo não apareça deslocado, e só então o mostra.
+            setDeskWidth(DeskGeometry.CollapsedWidth);
+
+            ShowHandle();
+        }
+
+        private void ShowHandle()
+        {
             deskHandle.Visibility = Visibility.Visible;
             deskHandle.IsHitTestVisible = true;
 
-            SyncAddButton();
+            AnimateOpacity(deskHandle, 1, HandleFadeMilliseconds, 0);
+        }
 
-            setDeskWidth(DeskGeometry.CollapsedWidth);
+        private bool IsHandleVisible()
+        {
+            return deskHandle.Visibility == Visibility.Visible &&
+                   deskHandle.Opacity > 0;
         }
 
         private void SlideCard(int index, bool chosen)
