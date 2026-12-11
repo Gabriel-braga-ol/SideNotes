@@ -130,6 +130,42 @@ namespace DearNotes.Tests
             Assert.Equal(0, repository.SavePendingChangesCalls);
         }
 
+        [Fact]
+        public void ChangeNoteColorCommand_WhenNoteIsOpen_ChangesOpenedNoteColor()
+        {
+            var repository = new FakeNotesRepository();
+            Note note = CreateNote("Fixada", isPinned: true);
+
+            repository.Notes.Add(note);
+
+            using var viewModel = CreateViewModel(repository);
+
+            viewModel.OpenNote(note);
+
+            string color = NotePalette.Colors[3];
+
+            viewModel.ChangeNoteColorCommand.Execute(color);
+
+            Assert.Equal(color, note.Color);
+        }
+
+        [Fact]
+        public void ChangeNoteColorCommand_WhenNoNoteIsOpen_ChangesNothing()
+        {
+            var repository = new FakeNotesRepository();
+            Note note = CreateNote("Fixada", isPinned: true);
+
+            repository.Notes.Add(note);
+
+            using var viewModel = CreateViewModel(repository);
+
+            string originalColor = note.Color;
+
+            viewModel.ChangeNoteColorCommand.Execute(NotePalette.Colors[3]);
+
+            Assert.Equal(originalColor, note.Color);
+        }
+
         private static DeskViewModel CreateViewModel(
             FakeNotesRepository repository,
             RecordingDialogService? dialogs = null)

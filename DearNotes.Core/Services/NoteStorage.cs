@@ -286,13 +286,6 @@ namespace DearNotes.Services
                     "O arquivo contém uma nota com título ou conteúdo nulo.");
             }
 
-            if (document.Color is null ||
-                !Regex.IsMatch(document.Color, ColorPattern))
-            {
-                throw new JsonException(
-                    "Uma nota contém uma cor inválida.");
-            }
-
             DateTimeOffset now = DateTimeOffset.UtcNow;
 
             DateTimeOffset createdAt = document.CreatedAt == default
@@ -316,10 +309,26 @@ namespace DearNotes.Services
                 id,
                 document.Title,
                 document.Content,
-                document.Color,
+                ResolveColor(document.Color),
                 document.IsPinnedToDesk,
                 createdAt,
                 updatedAt);
+        }
+
+        // A cor é apenas visual: uma cor inválida não justifica descartar o
+        // arquivo inteiro, então a nota volta à cor padrão e é regravada
+        // corrigida no próximo salvamento.
+        private static string ResolveColor(string? color)
+        {
+            if (color is not null && Regex.IsMatch(color, ColorPattern))
+            {
+                return color;
+            }
+
+            Debug.WriteLine(
+                "Uma nota com cor inválida recebeu a cor padrão.");
+
+            return NotePalette.DefaultColor;
         }
 
         private static NoteDocument ToDocument(Note note)

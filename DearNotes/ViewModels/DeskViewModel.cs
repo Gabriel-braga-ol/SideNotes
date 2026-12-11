@@ -35,6 +35,8 @@ namespace DearNotes.ViewModels
 
         public ICommand CreateNoteCommand { get; }
 
+        public ICommand ChangeNoteColorCommand { get; }
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public DeskViewModel(
@@ -51,6 +53,7 @@ namespace DearNotes.ViewModels
 
             CloseOpenedNoteCommand = new RelayCommand(CloseNote);
             CreateNoteCommand = new RelayCommand(CreateNote);
+            ChangeNoteColorCommand = new RelayCommand<string>(ChangeNoteColor);
 
             repository.NoteChanged += OnNoteChanged;
             Notes.CollectionChanged += OnNotesCollectionChanged;
@@ -100,6 +103,13 @@ namespace DearNotes.ViewModels
             repository.SavePendingChanges();
 
             UpdateState(note, expanded: true);
+        }
+
+        private void ChangeNoteColor(string color)
+        {
+            if (openedNote is null || !NotePalette.Contains(color)) return;
+
+            openedNote.Color = color;
         }
 
         private void UpdateState(Note? note, bool expanded)

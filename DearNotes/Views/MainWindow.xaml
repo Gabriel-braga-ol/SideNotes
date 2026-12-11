@@ -942,6 +942,13 @@
 
                                 <StackPanel Grid.Row="2"
                                             Margin="0,18,0,0">
+                                    <!-- Seletor da cor da nota, que também colore o cartão. -->
+                                    <ItemsControl Margin="0,0,0,12"
+                                                  HorizontalAlignment="Left"
+                                                  Style="{StaticResource NoteColorPickerStyle}"
+                                                  ItemsSource="{Binding NoteColors}"
+                                                  Tag="{Binding SelectedNote.Color}"/>
+
                                     <Border Height="1"
                                             Margin="0,0,0,10"
                                             Background="{StaticResource EditorDividerBrush}"/>
