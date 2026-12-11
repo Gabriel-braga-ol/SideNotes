@@ -362,22 +362,31 @@ namespace DearNotes.Tests
                 Directory.GetFiles(directory.Path, "notes-invalid-*.json"));
         }
 
-        [Fact]
-        public void Load_WhenColorIsInvalid_PreservesBackupAndReturnsEmpty()
+        [Theory]
+        [InlineData(",\"Color\":\"vermelho\"")]
+        [InlineData(",\"Color\":null")]
+        [InlineData("")]
+        public void Load_WhenColorIsInvalid_UsesDefaultColorAndKeepsNotes(
+            string colorProperty)
         {
             using var directory = new TemporaryDirectory();
             string filePath = directory.Combine("notes.json");
             File.WriteAllText(
                 filePath,
-                """[{"Title":"Nota","Content":"Texto","Color":"vermelho"}]""");
+                "[" +
+                $$"""{"Title":"Inválida","Content":"Texto"{{colorProperty}}},""" +
+                """{"Title":"Válida","Content":"Texto","Color":"#112233"}""" +
+                "]");
 
             var storage = new NoteStorage(filePath, CreateEncryption());
 
             IReadOnlyList<Note> loaded = storage.Load(out string? warning);
 
-            Assert.Empty(loaded);
-            Assert.NotNull(warning);
-            Assert.Single(
+            Assert.Null(warning);
+            Assert.Equal(2, loaded.Count);
+            Assert.Equal(NotePalette.DefaultColor, loaded[0].Color);
+            Assert.Equal("#112233", loaded[1].Color);
+            Assert.Empty(
                 Directory.GetFiles(directory.Path, "notes-invalid-*.json"));
         }
 
