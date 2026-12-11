@@ -59,6 +59,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- Barra de arraste, identidade e fechamento. -->
@@ -175,13 +176,82 @@
                          TextWrapping="Wrap"
                          SelectionBrush="{StaticResource EditorSelectionBrush}"
                          VerticalContentAlignment="Top"
-                         VerticalScrollBarVisibility="Auto"
+                         VerticalScrollBarVisibility="Hidden"
                          HorizontalScrollBarVisibility="Disabled"
                          AutomationProperties.Name="Conteúdo da nota"/>
 
+                <!-- Seletor da cor da nota, que também colore a janela. -->
+                <ListBox Grid.Row="4"
+                         Margin="0,14,0,0"
+                         HorizontalAlignment="Left"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Padding="0"
+                         ItemsSource="{Binding DataContext.NoteColors,
+                                               RelativeSource={RelativeSource AncestorType=Window}}"
+                         SelectedItem="{Binding Color, Mode=TwoWay}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                         AutomationProperties.Name="Cor da nota">
+
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Margin" Value="0,0,8,0"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="AutomationProperties.Name" Value="{Binding}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Grid Width="22"
+                                              Height="22"
+                                              Background="Transparent">
+
+                                            <Ellipse x:Name="SwatchRing"
+                                                     Stroke="Transparent"
+                                                     StrokeThickness="2"/>
+
+                                            <Ellipse Margin="4"
+                                                     Fill="{Binding}"
+                                                     Stroke="{StaticResource DeskPillBorderBrush}"
+                                                     StrokeThickness="1"/>
+                                        </Grid>
+
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="SwatchRing"
+                                                        Property="Stroke"
+                                                        Value="{StaticResource EditorDividerBrush}"/>
+                                            </Trigger>
+
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="SwatchRing"
+                                                        Property="Stroke"
+                                                        Value="{StaticResource EditorDividerBrush}"/>
+                                            </Trigger>
+
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="SwatchRing"
+                                                        Property="Stroke"
+                                                        Value="{StaticResource EditorHeaderTextBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+
                 <!-- Rodapé com o estado do salvamento automático. -->
-                <Grid Grid.Row="4"
-                      Margin="0,14,0,0">
+                <Grid Grid.Row="5"
+                      Margin="0,10,0,0">
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>

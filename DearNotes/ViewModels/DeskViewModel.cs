@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
@@ -23,6 +24,8 @@ namespace DearNotes.ViewModels
         public ObservableCollection<Note> Notes => repository.Notes;
 
         public ICollectionView DeskNotes { get; }
+
+        public IReadOnlyList<string> NoteColors { get; } = NotePalette.Colors;
 
         public Note? OpenedNote => openedNote;
         public bool IsExpanded => isExpanded;

@@ -9,7 +9,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 ## Funcionalidades
 
 - Criação, edição e exclusão de notas com título e conteúdo.
-- Cores atribuídas automaticamente a partir de uma paleta.
+- Cores atribuídas automaticamente a partir de uma paleta compartilhada (`NotePalette`).
 - Lista com título, prévia do conteúdo, barra de cor, tempo relativo e destaque da nota selecionada.
 - Busca por título ou conteúdo, sem diferenciar maiúsculas e minúsculas.
 - Chips **Todas** e **No Desk** para filtrar a lista pelas notas fixadas, com contagem das notas visíveis.
@@ -31,6 +31,8 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Criação de nota direto do Desk: o botão **+** cria a nota já fixada e abre o editor, respeitando o limite de cinco notas.
 - Editor do Desk em janela própria, com salvamento automático independente da seleção na janela principal.
 - Janela do editor aberta no mesmo monitor do Desk, arrastável pela barra superior e fechada junto com o Desk.
+- Seletor de cor no rodapé do editor do Desk: escolher uma das cores da paleta muda a cor da janela e da nota em todas as telas.
+- Conteúdo dos editores da janela principal e do Desk sem barra de rolagem visível; o texto longo continua rolando pela roda do mouse e pelo cursor.
 - Arraste do Desk com o botão direito, a partir de qualquer parte dele, entre monitores, encaixe nas laterais e restauração do monitor e da posição ao iniciar.
 - Recuperação do Desk no monitor principal quando a tela utilizada é desconectada.
 - Adaptação do tamanho e do posicionamento do Desk entre monitores com escalas de DPI diferentes.
@@ -107,7 +109,7 @@ Criar uma nota limpa a busca e o filtro **No Desk** para que a nova anotação f
 1. Selecione uma nota na janela principal e use a ação de fixar no Desk, ou use o botão **+** do Desk para criar uma nota já fixada e abrir o editor. É possível manter até cinco notas fixadas.
 2. Recolhido, o Desk é uma faixa fina encostada na borda da tela, com uma pílula na cor de cada nota fixada. Aproxime o ponteiro dela para abrir o leque: as notas entram como telhas sobrepostas, de cima para baixo, uma 45 ms depois da outra, mostrando apenas a aba vertical com o nome. O botão **+** aparece logo abaixo da última carta. Clicar na faixa também abre o leque. Sem notas fixadas, a faixa dá lugar ao botão **+**.
 3. Passe o mouse sobre uma aba para escolher a nota: a carta desliza para fora do baralho em tamanho completo, com título e texto. Ela continua aberta enquanto o ponteiro estiver sobre ela; subir ou descer pela coluna de abas troca a carta escolhida, e sair do Desk a devolve ao lugar. Clique nela para abrir a janela do editor, que entra deslizando a partir do lado do Desk. Clicar na carta da nota já aberta traz o editor de volta à frente.
-4. Edite o título e o conteúdo. A janela abre centralizada no mesmo monitor do Desk, pode ser arrastada pela barra superior e salva automaticamente, mesmo quando outra nota está selecionada na janela principal.
+4. Edite o título e o conteúdo. Use as bolinhas de cor na parte inferior para mudar a cor da janela; a nova cor vale para a nota em todas as telas e é salva automaticamente. A janela abre centralizada no mesmo monitor do Desk, pode ser arrastada pela barra superior e salva automaticamente, mesmo quando outra nota está selecionada na janela principal.
 5. Use o botão **✕** ou **Escape** para fechar o editor. O leque recolhe após uma pequena pausa ao retirar o mouse; a nota aberta permanece no editor.
 6. Mantenha o botão direito pressionado sobre qualquer parte do Desk (faixa de pílulas, abas ou cartas) e arraste para ajustar a altura, mudar de lado ou levar o Desk para outro monitor. Ao soltar, ele se encaixa na lateral da tela onde está o cursor e salva o monitor e a posição.
 
@@ -195,6 +197,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | --- | --- |
 | `DearNotes/App.xaml` e `DearNotes/App.xaml.cs` | Inicialização da criptografia, do repositório compartilhado e dos ViewModels, garantia de instância única, tratamento global de falhas, criação das janelas e encerramento dos serviços. |
 | `DearNotes.Core/Models/Note.cs` | Dados da nota, incluindo identificador, datas, fixação no Desk, limite de notas fixadas e notificações de alteração. |
+| `DearNotes.Core/Models/NotePalette.cs` | Paleta de cores das notas, usada na atribuição automática e no seletor de cor do editor do Desk. |
 | `DearNotes.Core/Models/NotesDocument.cs` | Documento versionado que envolve a lista de notas em `notes.json`. |
 | `DearNotes.Core/Models/NoteDocument.cs` | Representação persistida de uma nota, com identificador, conteúdo, cor, fixação e datas. |
 | `DearNotes.Core/Models/DeskPosition.cs` | Identificador do monitor, lado e posição vertical do Desk. |
@@ -234,6 +237,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/FixedKeyProvider.cs` | Chave fixa usada apenas nos testes para tornar a criptografia determinística e isolada do DPAPI. |
 | `DearNotes.Tests/NotesAutoSaverTests.cs` | Gravação em segundo plano, coalescência de snapshots, falhas e gravação síncrona de emergência. |
 | `DearNotes.Tests/NoteTests.cs` | Identidade, datas, notificação de atualização e independência das cópias usadas pelo autosave. |
+| `DearNotes.Tests/NotePaletteTests.cs` | Cores distintas, cor padrão da nota e repetição cíclica da paleta. |
 | `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca, filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos e estado do leque. |
 | `DearNotes.Tests/FakeNotesRepository.cs` e `RecordingDialogService.cs` | Dublês de `INotesRepository` e `IDialogService` usados nos testes de ViewModel. |
 | `DearNotes/app.manifest` | Configuração de reconhecimento de DPI por monitor (`PerMonitorV2`). |

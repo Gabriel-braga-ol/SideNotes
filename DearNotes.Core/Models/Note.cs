@@ -9,7 +9,7 @@ namespace DearNotes.Models
 
         private string title = string.Empty;
         private string content = string.Empty;
-        private string color = "#B8E6D0";
+        private string color = NotePalette.DefaultColor;
         private bool isPinnedToDesk;
         private DateTimeOffset updatedAt;
 
