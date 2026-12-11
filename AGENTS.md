@@ -49,8 +49,10 @@ DearNotes/
     MainViewModel.cs        # Seleção, busca, filtro do Desk e ações da janela principal
     DeskViewModel.cs        # Notas fixadas, criação, leque e estado do Desk
     RelayCommand.cs         # ICommand usada pelas ações dos ViewModels
+    RelayCommand{T}.cs      # ICommand com parâmetro tipado (seletor de cor)
   Themes/
     Theme.xaml              # Paleta de brushes compartilhada, carregada em App.xaml
+    NoteColorPicker.xaml    # Estilo do seletor de cor dos dois editores
   Views/
     MainWindow.xaml(.cs)    # Moldura, lista, busca, filtros e editor da janela principal
     DeskWindow.xaml(.cs)    # Baralho lateral, cartas do leque e ciclo de vida
@@ -65,6 +67,7 @@ DearNotes/
       PreviewTextConverter.cs # Prévia do conteúdo em uma única linha
       DeskFilterConverter.cs # Estado dos chips "Todas" e "No Desk"
       TabLabelConverter.cs   # Título em maiúsculas na aba vertical do Desk
+      ColorMatchConverter.cs # Destaque da cor atual no seletor
   Services/
     INotesRepository.cs     # Contrato da coleção compartilhada e do autosave
     NotesRepository.cs      # Coleção compartilhada, autosave e eventos
@@ -141,7 +144,7 @@ Limites conhecidos: no máximo **5 notas fixadas** no Desk, **5 cópias inválid
 - **Criação pelo Desk:** o botão **+** do Desk usa `CreateNoteCommand` do `DeskViewModel`, que cria a nota já fixada, respeita `Note.MaxDeskPinnedNotes`, avisa pelo `IDialogService` quando o limite é atingido e abre o editor. A View apenas faz o binding do comando.
 - **Win32 isolado:** chamadas nativas ficam em `DeskScreenService`, atrás de `IScreenService`, e em `WindowFrameService`, que ajusta a moldura personalizada da janela principal. Code-behind não deve importar `user32.dll` diretamente. Verifique o retorno das APIs, valide identificadores de janela e use `TryMoveWindow`/`TrySetWindowBounds` para posicionamento; falhas esperadas são registradas em log de depuração e não devem derrubar o aplicativo. Callbacks nativos não podem lançar exceções.
 - **Moldura da janela principal:** a barra nativa é substituída por `WindowChrome` no XAML; o arraste, a maximização e o menu do sistema continuam funcionando. `WindowFrameService` aplica os cantos arredondados do DWM quando disponíveis e limita a janela maximizada à área útil do monitor em `WM_GETMINMAXINFO`, para não cobrir a barra de tarefas. Em versões anteriores do Windows, a falha do DWM degrada para cantos retos sem encerrar o aplicativo. Os botões minimizar, maximizar e fechar são comportamento visual da View; as demais ações continuam em `ICommand`.
-- **Cor da nota:** as cores disponíveis vêm de `NotePalette`, no Core, usada pelo `NotesRepository` na criação e exposta pelo `DeskViewModel` (`NoteColors`). O seletor do editor do Desk liga a seleção diretamente a `Note.Color`; não duplique a paleta em Views ou ViewModels.
+- **Cor da nota:** as cores disponíveis vêm de `NotePalette`, no Core, usada pelo `NotesRepository` na criação e exposta pelos dois ViewModels (`NoteColors`). Os editores usam o estilo `NoteColorPickerStyle` (`Themes/NoteColorPicker.xaml`): cada amostra é um botão que executa `ChangeNoteColorCommand`, e o ViewModel só aceita cores da paleta. Não ligue o seletor a `Note.Color` por `SelectedItem` em duas vias, que pode gravar `null` quando a cor da nota não está na paleta, e não duplique a paleta em Views ou ViewModels.
 - **Formatação na View:** conversores de apresentação (tempo relativo, data curta, prévia de uma linha, rótulo da aba do Desk e estado dos chips) ficam em `Views/Converters`, sem regra de negócio e sem acessar arquivos. Textos gerados para a interface seguem o português.
 - **DPI por monitor:** use `DeskScreen.Dpi`, consultado via `GetDpiForMonitor`, nos cálculos de posicionamento. Não dependa da DPI atual da janela antes de ela estar no monitor de destino; atualize a geometria em `OnDpiChanged` e em mudanças de monitor.
 - **Testes:** comportamento novo em `DeskGeometry`, nos stores ou em regras do Core exige teste em `DearNotes.Tests`. Testes de IO usam `TemporaryDirectory` e nunca tocam em `%LocalAppData%`. Casos de monitores estreitos, margens maiores que a área útil e limites de DPI devem ser cobertos pela geometria pura.

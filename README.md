@@ -31,7 +31,7 @@ O projeto faz parte do meu aprendizado em C#/.NET, com foco em interfaces deskto
 - Criação de nota direto do Desk: o botão **+** cria a nota já fixada e abre o editor, respeitando o limite de cinco notas.
 - Editor do Desk em janela própria, com salvamento automático independente da seleção na janela principal.
 - Janela do editor aberta no mesmo monitor do Desk, arrastável pela barra superior e fechada junto com o Desk.
-- Seletor de cor no rodapé do editor do Desk: escolher uma das cores da paleta muda a cor da janela e da nota em todas as telas.
+- Seletor de cor no rodapé dos editores da janela principal e do Desk: escolher uma das cores da paleta muda a cor do cartão e da nota em todas as telas; a cor atual fica destacada por um anel.
 - Conteúdo dos editores da janela principal e do Desk sem barra de rolagem visível; o texto longo continua rolando pela roda do mouse e pelo cursor.
 - Arraste do Desk com o botão direito, a partir de qualquer parte dele, entre monitores, encaixe nas laterais e restauração do monitor e da posição ao iniciar.
 - Recuperação do Desk no monitor principal quando a tela utilizada é desconectada.
@@ -99,8 +99,9 @@ Para corrigir a formatação automaticamente, execute o mesmo comando sem `--ver
 2. Edite o título e o conteúdo no painel à direita. As alterações são salvas automaticamente.
 3. Use **Buscar notas** para localizar uma palavra no título ou no conteúdo. Limpe o campo para mostrar todas as notas novamente.
 4. Use os chips **Todas** e **No Desk** para alternar entre a lista completa e apenas as notas fixadas. A contagem ao lado do título mostra quantas notas estão visíveis.
-5. Use **Fixar no Desk** no topo do editor para enviar a nota ao Desk; o mesmo botão a desafixa.
-6. Para excluir, use **Excluir** no topo do editor ou selecione uma nota na lista e pressione **Delete** com o foco na lista. A exclusão sempre pede confirmação. Ao editar um texto, Delete mantém sua função normal de apagar caracteres.
+5. Para mudar a cor da nota, clique numa das bolinhas no rodapé do editor; a cor atual fica destacada e a mudança é salva automaticamente.
+6. Use **Fixar no Desk** no topo do editor para enviar a nota ao Desk; o mesmo botão a desafixa.
+7. Para excluir, use **Excluir** no topo do editor ou selecione uma nota na lista e pressione **Delete** com o foco na lista. A exclusão sempre pede confirmação. Ao editar um texto, Delete mantém sua função normal de apagar caracteres.
 
 Criar uma nota limpa a busca e o filtro **No Desk** para que a nova anotação fique visível. Ao excluir, a próxima seleção é escolhida entre as notas visíveis na lista. Também é possível arrastar a janela pela barra de título personalizada, usar duplo clique nela para maximizar ou restaurar e acessar o menu do sistema com **Alt+Espaço**.
 
@@ -197,7 +198,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | --- | --- |
 | `DearNotes/App.xaml` e `DearNotes/App.xaml.cs` | Inicialização da criptografia, do repositório compartilhado e dos ViewModels, garantia de instância única, tratamento global de falhas, criação das janelas e encerramento dos serviços. |
 | `DearNotes.Core/Models/Note.cs` | Dados da nota, incluindo identificador, datas, fixação no Desk, limite de notas fixadas e notificações de alteração. |
-| `DearNotes.Core/Models/NotePalette.cs` | Paleta de cores das notas, usada na atribuição automática e no seletor de cor do editor do Desk. |
+| `DearNotes.Core/Models/NotePalette.cs` | Paleta de cores das notas, usada na atribuição automática e nos seletores de cor dos editores, que só aceitam cores dela. |
 | `DearNotes.Core/Models/NotesDocument.cs` | Documento versionado que envolve a lista de notas em `notes.json`. |
 | `DearNotes.Core/Models/NoteDocument.cs` | Representação persistida de uma nota, com identificador, conteúdo, cor, fixação e datas. |
 | `DearNotes.Core/Models/DeskPosition.cs` | Identificador do monitor, lado e posição vertical do Desk. |
@@ -208,6 +209,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/Views/Converters/RelativeTimeConverter.cs`, `ShortDateConverter.cs` e `PreviewTextConverter.cs` | Conversores de apresentação da lista e do editor: tempo relativo, data curta e prévia do conteúdo em uma linha. |
 | `DearNotes/Views/Converters/TabLabelConverter.cs` | Título da nota em maiúsculas e em uma linha para a aba vertical das cartas do Desk. |
 | `DearNotes/Views/Converters/DeskFilterConverter.cs` | Liga os chips **Todas** e **No Desk** ao estado de filtro do ViewModel. |
+| `DearNotes/Views/Converters/ColorMatchConverter.cs` | Indica qual amostra do seletor corresponde à cor atual da nota. |
 | `DearNotes/Views/DeskWindow.xaml` e `DearNotes/Views/DeskWindow.xaml.cs` | Baralho lateral, cartas do leque, eventos de mouse, mensagens do Windows, posicionamento do editor e ciclo de vida da janela. |
 | `DearNotes/Views/DeskLayoutService.cs` | Estado de posicionamento do Desk: monitor atual, lado, largura, posição vertical, encaixe, passo e altura disponível das cartas do leque, posição da faixa de pílulas e do botão **+**, e persistência da posição. |
 | `DearNotes/Views/DeskDragController.cs` | Arraste do Desk com o botão direito, a partir de qualquer parte dele: captura do mouse, deslocamento, escolha do monitor, lado e recuperação de falhas do Win32. |
@@ -226,7 +228,9 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes/Services/NotesRepository.cs` | Coleção compartilhada, acompanhamento das alterações, autosave e comunicação de falhas de salvamento. |
 | `DearNotes/Services/IDialogService.cs` e `MessageBoxDialogService.cs` | Contrato e implementação dos avisos e confirmações exibidos ao usuário, sem `MessageBox` nas Views. |
 | `DearNotes/ViewModels/RelayCommand.cs` | Implementação de `ICommand` usada pelas ações dos ViewModels. |
+| `DearNotes/ViewModels/RelayCommand{T}.cs` | `ICommand` com parâmetro tipado, usada pelo seletor de cor. |
 | `DearNotes/Themes/Theme.xaml` | Paleta de brushes compartilhada pelas janelas, carregada em `App.xaml`. |
+| `DearNotes/Themes/NoteColorPicker.xaml` | Estilo do seletor de cor compartilhado pelos dois editores, carregado em `App.xaml`. |
 | `DearNotes/Services/IScreenService.cs` e `DeskScreenService.cs` | Contrato e implementação da consulta dos monitores, área útil, DPI efetivo, posição do cursor e dimensões e posicionamento tolerante a falhas da janela via Win32. |
 | `DearNotes/Services/StorageMigration.cs` | Cópia única dos dados da instalação anterior (`SideNotes`) para a pasta atual. |
 | `DearNotes/Services/WindowFrameService.cs` | Cantos arredondados da janela via DWM e limites de maximização na área útil do monitor via `WM_GETMINMAXINFO`, com degradação silenciosa em versões anteriores do Windows. |
@@ -237,7 +241,7 @@ O repositório é dividido em três projetos: `DearNotes` (aplicativo WPF), `Dea
 | `DearNotes.Tests/FixedKeyProvider.cs` | Chave fixa usada apenas nos testes para tornar a criptografia determinística e isolada do DPAPI. |
 | `DearNotes.Tests/NotesAutoSaverTests.cs` | Gravação em segundo plano, coalescência de snapshots, falhas e gravação síncrona de emergência. |
 | `DearNotes.Tests/NoteTests.cs` | Identidade, datas, notificação de atualização e independência das cópias usadas pelo autosave. |
-| `DearNotes.Tests/NotePaletteTests.cs` | Cores distintas, cor padrão da nota e repetição cíclica da paleta. |
+| `DearNotes.Tests/NotePaletteTests.cs` | Cores distintas, cor padrão da nota, comparação sem diferenciar maiúsculas e repetição cíclica da paleta. |
 | `DearNotes.Tests/MainViewModelTests.cs` e `DeskViewModelTests.cs` | Busca, filtros, seleção, fixação no Desk, exclusão confirmada, confirmação de fechamento, avisos e estado do leque. |
 | `DearNotes.Tests/FakeNotesRepository.cs` e `RecordingDialogService.cs` | Dublês de `INotesRepository` e `IDialogService` usados nos testes de ViewModel. |
 | `DearNotes/app.manifest` | Configuração de reconhecimento de DPI por monitor (`PerMonitorV2`). |

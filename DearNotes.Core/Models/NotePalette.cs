@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DearNotes.Models
 {
@@ -18,6 +20,11 @@ namespace DearNotes.Models
         ];
 
         public static string DefaultColor => Colors[0];
+
+        public static bool Contains(string color)
+        {
+            return Colors.Contains(color, StringComparer.OrdinalIgnoreCase);
+        }
 
         public static string ColorAt(int index)
         {

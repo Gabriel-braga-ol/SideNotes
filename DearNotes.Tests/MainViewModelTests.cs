@@ -259,6 +259,45 @@ namespace DearNotes.Tests
             Assert.Equal("arquivo inválido", dialogs.Warnings[0].Message);
         }
 
+        [Fact]
+        public void ChangeNoteColorCommand_WhenColorIsInPalette_ChangesSelectedNoteColor()
+        {
+            var repository = new FakeNotesRepository();
+            Note note = CreateNote("Nota", "texto");
+
+            repository.Notes.Add(note);
+
+            using var viewModel = new MainViewModel(
+                repository,
+                new RecordingDialogService());
+
+            string color = NotePalette.Colors[2];
+
+            viewModel.ChangeNoteColorCommand.Execute(color);
+
+            Assert.Equal(color, note.Color);
+        }
+
+        [Fact]
+        public void ChangeNoteColorCommand_WhenColorIsOutsidePalette_KeepsNoteColor()
+        {
+            var repository = new FakeNotesRepository();
+            Note note = CreateNote("Nota", "texto");
+
+            repository.Notes.Add(note);
+
+            using var viewModel = new MainViewModel(
+                repository,
+                new RecordingDialogService());
+
+            string originalColor = note.Color;
+
+            viewModel.ChangeNoteColorCommand.Execute("#000000");
+            viewModel.ChangeNoteColorCommand.Execute(null);
+
+            Assert.Equal(originalColor, note.Color);
+        }
+
         private static Note[] VisibleNotes(MainViewModel viewModel)
         {
             return viewModel.FilteredNotes

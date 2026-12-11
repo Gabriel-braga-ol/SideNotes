@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
@@ -41,6 +42,10 @@ namespace DearNotes.ViewModels
 
         public ICommand DeleteNoteCommand => deleteNoteCommand;
 
+        public IReadOnlyList<string> NoteColors { get; } = NotePalette.Colors;
+
+        public ICommand ChangeNoteColorCommand { get; }
+
         private int PinnedNotesCount =>
             Notes.Count(note => note.IsPinnedToDesk);
 
@@ -68,6 +73,7 @@ namespace DearNotes.ViewModels
             deleteNoteCommand = new RelayCommand(
                 DeleteSelectedNote,
                 () => SelectedNote is not null);
+            ChangeNoteColorCommand = new RelayCommand<string>(ChangeNoteColor);
 
             repository.SaveFailed += OnSaveFailed;
             Notes.CollectionChanged += OnNotesCollectionChanged;
@@ -217,6 +223,13 @@ namespace DearNotes.ViewModels
 
             RefreshFilter();
             EnsureSelectionIsVisible();
+        }
+
+        private void ChangeNoteColor(string color)
+        {
+            if (SelectedNote is null || !NotePalette.Contains(color)) return;
+
+            SelectedNote.Color = color;
         }
 
         private void SetSelectedNote(
