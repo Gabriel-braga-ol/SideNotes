@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using DearNotes.Models;
 using DearNotes.Services;
 
@@ -204,29 +205,22 @@ namespace DearNotes.Tests
 
             storage.Save(new List<Note> { new() { Title = "Nota" } });
 
-            string originalJson = File.ReadAllText(filePath);
+            // Altera um bit do texto cifrado já decodificado: trocar caracteres
+            // do JSON pode atingir o escape de "+" ou "/" e gerar Base64
+            // inválido, que é tratado como arquivo inválido e não como
+            // adulteração.
+            JsonNode envelope = JsonNode.Parse(File.ReadAllText(filePath))
+                ?? throw new InvalidOperationException("Envelope vazio.");
 
-            // Evita depender da codificação JSON: altera o primeiro caractere
-            // Base64 do texto cifrado diretamente no arquivo.
-            const string ciphertextMarker = "\"Ciphertext\": \"";
-            int markerIndex = originalJson.IndexOf(
-                ciphertextMarker,
-                StringComparison.Ordinal);
+            byte[] ciphertext = Convert.FromBase64String(
+                envelope["Ciphertext"]?.GetValue<string>()
+                ?? throw new InvalidOperationException("Texto cifrado ausente."));
 
-            Assert.True(markerIndex >= 0);
+            ciphertext[0] ^= 0x01;
 
-            int ciphertextIndex = markerIndex + ciphertextMarker.Length;
-            char firstCharacter = originalJson[ciphertextIndex];
-            char replacement = firstCharacter == 'A' ? 'B' : 'A';
+            envelope["Ciphertext"] = Convert.ToBase64String(ciphertext);
 
-            string tamperedJson =
-                originalJson[..ciphertextIndex] +
-                replacement +
-                originalJson[(ciphertextIndex + 1)..];
-
-            Assert.NotEqual(originalJson, tamperedJson);
-
-            File.WriteAllText(filePath, tamperedJson);
+            File.WriteAllText(filePath, envelope.ToJsonString());
 
             Assert.ThrowsAny<CryptographicException>(
                 () => storage.Load(out _));
